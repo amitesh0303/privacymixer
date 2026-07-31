@@ -56,12 +56,13 @@ export function hashLeftRight(left: string, right: string): string {
 
 /**
  * Compute the zero values for each level of the Merkle tree.
- * zeros[0] = keccak256(abi.encodePacked(uint256(0)))
+ * zeros[0] = keccak256(abi.encodePacked("privacy_mixer_empty_leaf"))
  * zeros[i] = hashLeftRight(zeros[i-1], zeros[i-1])
+ * This must match the contract's ZERO_VALUE constant.
  */
 export function computeZeros(): string[] {
   const zeros: string[] = new Array(TREE_DEPTH);
-  zeros[0] = ethers.solidityPackedKeccak256(["uint256"], [0]);
+  zeros[0] = ethers.keccak256(ethers.toUtf8Bytes("privacy_mixer_empty_leaf"));
   for (let i = 1; i < TREE_DEPTH; i++) {
     zeros[i] = hashLeftRight(zeros[i - 1], zeros[i - 1]);
   }

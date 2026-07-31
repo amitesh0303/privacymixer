@@ -4,7 +4,9 @@ A decentralized privacy mixer inspired by Tornado Cash, built as a portfolio dem
 
 ## Overview
 
-Privacy Mixer enables users to break the on-chain link between source and destination addresses on Ethereum. Users deposit a fixed amount of ETH and receive a secret note. Later, they (or anyone with the note) can withdraw to any address, with no publicly visible connection between the deposit and withdrawal.
+Privacy Mixer is a portfolio demonstration of the cryptographic concepts behind Tornado Cash, including Merkle trees, commitment-nullifier schemes, and on-chain verification. It implements the full deposit/withdraw flow with a fixed-denomination ETH pool.
+
+**Important:** This simplified implementation does NOT provide real privacy. Because it uses on-chain verification of the raw commitment preimages (secret and nullifier) rather than zero-knowledge proofs, the deposit-withdrawal link is publicly visible on-chain. A production mixer like Tornado Cash uses ZK-SNARKs so that the withdrawer can prove they know a valid deposit without revealing *which* deposit it is. This project demonstrates the *concepts* and *architecture* of a mixer without achieving actual unlinkability.
 
 ## Architecture
 
@@ -47,14 +49,18 @@ The privacy mixer uses a commitment-nullifier scheme:
 
 - Tree depth: 20 (supports up to 1,048,576 deposits)
 - Hash function: `keccak256(abi.encodePacked(left, right))`
-- Zero value: `keccak256(abi.encodePacked(uint256(0)))`
+- Zero value: `keccak256(abi.encodePacked("privacy_mixer_empty_leaf"))`
+- Root history: fixed-size ring buffer of 100 recent roots
 - The tree is stored on-chain and can be reconstructed from Deposit events
 
 ### Privacy Properties
 
+> **Note:** The following describes the intended design pattern. In this simplified (non-ZK) implementation, the withdrawal transaction reveals the secret and nullifier on-chain, which allows anyone to link a withdrawal to its deposit. True unlinkability requires zero-knowledge proofs (ZK-SNARKs), which this project does not implement.
+
 - The on-chain Merkle tree stores commitments without linking them to depositors
-- Withdrawals prove knowledge of a valid (secret, nullifier) pair without revealing which deposit it corresponds to
 - The nullifier hash prevents double-spending without revealing the original nullifier
+- In this design, the contract verifies `keccak256(secret, nullifier) == commitment` and `keccak256(nullifier) == nullifierHash` on-chain, which binds the nullifier to a specific commitment and prevents pool drain attacks
+- A production ZK-based mixer would prove knowledge of a valid (secret, nullifier) pair without revealing which deposit it corresponds to
 
 ## Tech Stack
 
@@ -194,11 +200,12 @@ The build output in `.next/` is ready for deployment.
 
 | Feature | Tornado Cash | This Project |
 |---------|-------------|--------------|
-| Proof System | zk-SNARKs (Groth16) | Merkle proofs only |
-| Privacy Level | Strong (zero-knowledge) | Moderate (on-chain verification) |
+| Proof System | zk-SNARKs (Groth16) | Merkle proofs + on-chain preimage verification |
+| Privacy Level | Strong (zero-knowledge, unlinkable) | None (commitment revealed in withdrawal calldata) |
 | Trusted Setup | Required | Not needed |
 | Gas Cost | Higher (proof verification) | Lower |
 | Complexity | Very high | Moderate |
+| Pool Drain Protection | ZK proof binds nullifier to commitment | On-chain hash verification binds nullifier to commitment |
 
 ## License
 

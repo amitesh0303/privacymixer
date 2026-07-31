@@ -80,24 +80,31 @@ contract PrivacyMixer is MerkleTree, ReentrancyGuard {
     /**
      * @notice Withdraws ETH from the mixer by proving knowledge of a valid deposit.
      * @dev The caller must provide:
-     *      - A nullifier hash that hasn't been spent
+     *      - The raw secret and nullifier (to verify commitment and nullifier hash on-chain)
      *      - A valid Merkle proof showing the commitment exists in the tree
      *      - The recipient address
-     * @param _nullifierHash The hash of the nullifier (keccak256(nullifier)).
-     * @param _commitment The original commitment (hash(secret, nullifier)).
+     *      NOTE: This simplified design reveals the commitment on-chain during withdrawal,
+     *      so deposit-withdrawal linkage is publicly visible. A production mixer would
+     *      use ZK-SNARKs to hide which commitment is being withdrawn.
+     * @param _secret The original secret used to create the commitment.
+     * @param _nullifier The original nullifier used to create the commitment.
      * @param _root The Merkle root to verify against.
      * @param _pathElements The sibling hashes for the Merkle proof.
      * @param _pathIndices The path directions (0=left, 1=right) for the proof.
      * @param _recipient The address to receive the withdrawn ETH.
      */
     function withdraw(
-        bytes32 _nullifierHash,
-        bytes32 _commitment,
+        bytes32 _secret,
+        bytes32 _nullifier,
         bytes32 _root,
         bytes32[TREE_DEPTH] calldata _pathElements,
         uint32[TREE_DEPTH] calldata _pathIndices,
         address payable _recipient
     ) external nonReentrant {
+        // Derive commitment and nullifier hash from raw preimages
+        bytes32 _commitment = Hasher.generateCommitment(_secret, _nullifier);
+        bytes32 _nullifierHash = Hasher.generateNullifierHash(_nullifier);
+
         require(
             !nullifierHashes[_nullifierHash],
             "PrivacyMixer: nullifier already spent"

@@ -35,8 +35,14 @@ contract MerkleTree {
     /// @notice Pre-computed zero hashes for each level of the tree
     bytes32[TREE_DEPTH] public zeros;
 
-    /// @notice Historical roots for verification (ring buffer)
-    mapping(bytes32 => bool) public knownRoots;
+    /// @notice Size of the root history ring buffer
+    uint32 public constant ROOT_HISTORY_SIZE = 100;
+
+    /// @notice Ring buffer of historical roots
+    bytes32[100] public rootHistory;
+
+    /// @notice Current index in the root history ring buffer
+    uint32 public currentRootIndex;
 
     /// @notice Mapping of leaf index to leaf value
     mapping(uint32 => bytes32) public leaves;
@@ -55,7 +61,7 @@ contract MerkleTree {
 
         // Initialize root as the hash of an empty tree
         root = currentZero;
-        knownRoots[root] = true;
+        rootHistory[0] = root;
     }
 
     /**
@@ -90,18 +96,26 @@ contract MerkleTree {
         nextLeafIndex++;
 
         root = currentLevelHash;
-        knownRoots[root] = true;
+        uint32 newRootIndex = (currentRootIndex + 1) % ROOT_HISTORY_SIZE;
+        currentRootIndex = newRootIndex;
+        rootHistory[newRootIndex] = root;
 
         emit LeafInserted(_leaf, index, root);
     }
 
     /**
-     * @notice Checks if a given root is known (was ever the tree root).
+     * @notice Checks if a given root is known (exists in recent root history).
      * @param _root The root to check.
-     * @return True if the root is known, false otherwise.
+     * @return True if the root is in the recent history, false otherwise.
      */
     function isKnownRoot(bytes32 _root) public view returns (bool) {
-        return knownRoots[_root];
+        if (_root == bytes32(0)) return false;
+        for (uint32 i = 0; i < ROOT_HISTORY_SIZE; i++) {
+            if (rootHistory[i] == _root) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -37,8 +37,8 @@ export const PRIVACY_MIXER_ABI = [
   },
   {
     inputs: [
-      { internalType: "bytes32", name: "_nullifierHash", type: "bytes32" },
-      { internalType: "bytes32", name: "_commitment", type: "bytes32" },
+      { internalType: "bytes32", name: "_secret", type: "bytes32" },
+      { internalType: "bytes32", name: "_nullifier", type: "bytes32" },
       { internalType: "bytes32", name: "_root", type: "bytes32" },
       { internalType: "bytes32[20]", name: "_pathElements", type: "bytes32[20]" },
       { internalType: "uint32[20]", name: "_pathIndices", type: "uint32[20]" },
@@ -122,12 +122,17 @@ export const PRIVACY_MIXER_ABI = [
 ] as const;
 
 // Contract addresses per network
+// To configure for a testnet deployment:
+// 1. Deploy the contract to your target network (e.g., npx hardhat run scripts/deploy.ts --network sepolia)
+// 2. Copy the deployed contract address from the deployment output
+// 3. Set it below for the corresponding chain ID
+// You can also set the NEXT_PUBLIC_CONTRACT_ADDRESS environment variable to override at runtime
 export const CONTRACT_ADDRESSES: Record<number, string> = {
-  1: "", // Ethereum Mainnet - not deployed
-  5: "", // Goerli Testnet - not deployed
-  11155111: "", // Sepolia Testnet - not deployed
-  31337: "0x5FbDB2315678afecb367f032d93F642f64180aa3", // Hardhat local
-  80001: "", // Mumbai Testnet - not deployed
+  1: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS_MAINNET || "", // Ethereum Mainnet
+  5: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS_GOERLI || "", // Goerli Testnet
+  11155111: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS_SEPOLIA || "", // Sepolia Testnet
+  31337: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS_LOCAL || "0x5FbDB2315678afecb367f032d93F642f64180aa3", // Hardhat local
+  80001: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS_MUMBAI || "", // Mumbai Testnet
 };
 
 // Default network chain ID (Hardhat local by default)

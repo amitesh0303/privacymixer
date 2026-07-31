@@ -260,7 +260,7 @@ describe("PrivacyMixer", function () {
       const contractRoot = await mixer.root();
       expect(root).to.equal(contractRoot);
 
-      // Withdraw
+      // Withdraw using raw secret and nullifier
       const recipientBalanceBefore = await ethers.provider.getBalance(
         recipient.address
       );
@@ -268,8 +268,8 @@ describe("PrivacyMixer", function () {
       await mixer
         .connect(other)
         .withdraw(
-          note.nullifierHash,
-          note.commitment,
+          note.secret,
+          note.nullifier,
           root,
           pathElements as any,
           pathIndices as any,
@@ -297,8 +297,8 @@ describe("PrivacyMixer", function () {
         mixer
           .connect(other)
           .withdraw(
-            note.nullifierHash,
-            note.commitment,
+            note.secret,
+            note.nullifier,
             root,
             pathElements as any,
             pathIndices as any,
@@ -323,8 +323,8 @@ describe("PrivacyMixer", function () {
       await mixer
         .connect(other)
         .withdraw(
-          note.nullifierHash,
-          note.commitment,
+          note.secret,
+          note.nullifier,
           root,
           pathElements as any,
           pathIndices as any,
@@ -348,8 +348,8 @@ describe("PrivacyMixer", function () {
         mixer
           .connect(other)
           .withdraw(
-            note.nullifierHash,
-            note.commitment,
+            note.secret,
+            note.nullifier,
             root,
             pathElements as any,
             pathIndices as any,
@@ -373,8 +373,8 @@ describe("PrivacyMixer", function () {
       await mixer
         .connect(other)
         .withdraw(
-          note.nullifierHash,
-          note.commitment,
+          note.secret,
+          note.nullifier,
           root,
           pathElements as any,
           pathIndices as any,
@@ -386,14 +386,77 @@ describe("PrivacyMixer", function () {
         mixer
           .connect(other)
           .withdraw(
-            note.nullifierHash,
-            note.commitment,
+            note.secret,
+            note.nullifier,
             root,
             pathElements as any,
             pathIndices as any,
             recipient.address
           )
       ).to.be.revertedWith("PrivacyMixer: nullifier already spent");
+    });
+
+    it("should reject withdrawal with a different nullifier for the same commitment (pool drain prevention)", async function () {
+      const note = generateNote();
+
+      await mixer.connect(depositor).deposit(note.commitment, { value: DENOMINATION });
+
+      const { pathElements, pathIndices, root } = await computeMerkleProof(0, [
+        note.commitment,
+      ]);
+
+      // First withdrawal succeeds
+      await mixer
+        .connect(other)
+        .withdraw(
+          note.secret,
+          note.nullifier,
+          root,
+          pathElements as any,
+          pathIndices as any,
+          recipient.address
+        );
+
+      // Attempt to withdraw using a fake nullifier but real secret
+      // This would compute a different commitment, so it should fail
+      const fakeNullifier = ethers.hexlify(ethers.randomBytes(32));
+      await expect(
+        mixer
+          .connect(other)
+          .withdraw(
+            note.secret,
+            fakeNullifier,
+            root,
+            pathElements as any,
+            pathIndices as any,
+            recipient.address
+          )
+      ).to.be.revertedWith("PrivacyMixer: unknown commitment");
+    });
+
+    it("should reject withdrawal with wrong secret (even if nullifier is correct)", async function () {
+      const note = generateNote();
+
+      await mixer.connect(depositor).deposit(note.commitment, { value: DENOMINATION });
+
+      const { pathElements, pathIndices, root } = await computeMerkleProof(0, [
+        note.commitment,
+      ]);
+
+      // Attempt to withdraw using wrong secret but correct nullifier
+      const fakeSecret = ethers.hexlify(ethers.randomBytes(32));
+      await expect(
+        mixer
+          .connect(other)
+          .withdraw(
+            fakeSecret,
+            note.nullifier,
+            root,
+            pathElements as any,
+            pathIndices as any,
+            recipient.address
+          )
+      ).to.be.revertedWith("PrivacyMixer: unknown commitment");
     });
   });
 
@@ -415,8 +478,8 @@ describe("PrivacyMixer", function () {
         mixer
           .connect(other)
           .withdraw(
-            note.nullifierHash,
-            note.commitment,
+            note.secret,
+            note.nullifier,
             root,
             invalidPathElements as any,
             pathIndices as any,
@@ -440,8 +503,8 @@ describe("PrivacyMixer", function () {
         mixer
           .connect(other)
           .withdraw(
-            note.nullifierHash,
-            note.commitment,
+            note.secret,
+            note.nullifier,
             fakeRoot,
             pathElements as any,
             pathIndices as any,
@@ -450,7 +513,7 @@ describe("PrivacyMixer", function () {
       ).to.be.revertedWith("PrivacyMixer: unknown root");
     });
 
-    it("should reject withdrawal with unknown commitment", async function () {
+    it("should reject withdrawal with unknown commitment (wrong preimages)", async function () {
       const note = generateNote();
       const fakeNote = generateNote();
 
@@ -464,8 +527,8 @@ describe("PrivacyMixer", function () {
         mixer
           .connect(other)
           .withdraw(
-            fakeNote.nullifierHash,
-            fakeNote.commitment,
+            fakeNote.secret,
+            fakeNote.nullifier,
             root,
             pathElements as any,
             pathIndices as any,
@@ -487,8 +550,8 @@ describe("PrivacyMixer", function () {
         mixer
           .connect(other)
           .withdraw(
-            note.nullifierHash,
-            note.commitment,
+            note.secret,
+            note.nullifier,
             root,
             pathElements as any,
             pathIndices as any,
@@ -523,8 +586,8 @@ describe("PrivacyMixer", function () {
       await mixer
         .connect(other)
         .withdraw(
-          note1.nullifierHash,
-          note1.commitment,
+          note1.secret,
+          note1.nullifier,
           proof1.root,
           proof1.pathElements as any,
           proof1.pathIndices as any,
@@ -535,8 +598,8 @@ describe("PrivacyMixer", function () {
       await mixer
         .connect(other)
         .withdraw(
-          note2.nullifierHash,
-          note2.commitment,
+          note2.secret,
+          note2.nullifier,
           proof2.root,
           proof2.pathElements as any,
           proof2.pathIndices as any,
@@ -549,7 +612,7 @@ describe("PrivacyMixer", function () {
     });
   });
 
-  describe("Edge Cases", function () {
+  describe("Root History Ring Buffer", function () {
     it("should track known roots across multiple deposits", async function () {
       const note1 = generateNote();
       const note2 = generateNote();
@@ -566,6 +629,39 @@ describe("PrivacyMixer", function () {
       expect(root1).to.not.equal(root2);
     });
 
+    it("should allow withdrawal against a previous root", async function () {
+      const note1 = generateNote();
+      const note2 = generateNote();
+
+      await mixer.connect(depositor).deposit(note1.commitment, { value: DENOMINATION });
+
+      // Compute proof using root after first deposit only
+      const proof1 = await computeMerkleProof(0, [note1.commitment]);
+      const rootAfterFirstDeposit = proof1.root;
+
+      // Make another deposit (changes the root)
+      await mixer.connect(depositor).deposit(note2.commitment, { value: DENOMINATION });
+
+      // The old root should still be known (in ring buffer)
+      expect(await mixer.isKnownRoot(rootAfterFirstDeposit)).to.be.true;
+
+      // Should still be able to withdraw with the old root
+      await expect(
+        mixer
+          .connect(other)
+          .withdraw(
+            note1.secret,
+            note1.nullifier,
+            rootAfterFirstDeposit,
+            proof1.pathElements as any,
+            proof1.pathIndices as any,
+            recipient.address
+          )
+      ).to.not.be.reverted;
+    });
+  });
+
+  describe("Edge Cases", function () {
     it("should verify Merkle proof on-chain", async function () {
       const note = generateNote();
 

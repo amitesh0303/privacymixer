@@ -102,8 +102,8 @@ export default function Withdraw({ signer, provider, chainId }: WithdrawProps) {
       setStep("Submitting withdrawal...");
       const contractWithSigner = getMixerContract(contractAddress, signer);
       const tx = await contractWithSigner.withdraw(
-        nullifierHash,
-        commitment,
+        secret,
+        nullifier,
         root,
         paddedElements,
         paddedIndices,
