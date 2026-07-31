@@ -1,20 +1,50 @@
 # Dependencies
 node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+.next/
+out/
+build/
+dist/
+
+# Hardhat
+contracts/cache/
+contracts/artifacts/
+contracts/typechain-types/
 
 # Environment variables
 .env
-
-# Hardhat
-contracts/artifacts/
-contracts/cache/
-contracts/typechain-types/
-contracts/coverage/
-contracts/coverage.json
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # IDE
-.idea/
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+coverage/
+coverage.json
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Misc
+*.pem
+.vercel

@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Create the Next.js frontend application that provides a clean, modern UI for interacting with the privacy mixer contracts. Includes wallet connection, deposit flow (generating secrets/commitments), and withdrawal flow (providing proof). Also create the root-level README.md and .gitignore.",
+  "status": "in_progress",
+  "steps": [
+    "Initialize Next.js project in /projects/sandbox/privacymixer/frontend/ with TypeScript, Tailwind CSS, and App Router. Install dependencies: next, react, react-dom, ethers (v6), tailwindcss.",
+    "Create frontend/src/lib/constants.ts with contract ABI (from compiled artifacts) and deployed contract addresses (configurable per network).",
+    "Create frontend/src/lib/mixer.ts - Utility functions for: (1) generating random secrets and nullifiers using crypto, (2) computing commitments (hash of secret + nullifier), (3) computing nullifier hashes, (4) generating Merkle proofs client-side by reconstructing the tree from on-chain events.",
+    "Create frontend/src/components/WalletConnect.tsx - A wallet connection component using ethers.js BrowserProvider (MetaMask).",
+    "Create frontend/src/components/Deposit.tsx - Deposit form that: generates a secret note, computes commitment, calls deposit() on contract, displays the secret note for the user to save.",
+    "Create frontend/src/components/Withdraw.tsx - Withdrawal form that: takes a secret note as input, reconstructs the commitment, generates the Merkle proof, computes nullifier hash, calls withdraw() on contract.",
+    "Create frontend/src/components/MixerStats.tsx - Display contract stats (total deposits, contract balance, pool size).",
+    "Create frontend/src/app/page.tsx - Main page layout combining all components with a clean dark theme design suitable for a crypto/privacy project.",
+    "Create frontend/src/app/layout.tsx and frontend/src/app/globals.css with dark theme styling.",
+    "Create /projects/sandbox/privacymixer/README.md - Comprehensive README with: project overview, architecture diagram (ASCII), how it works (commitment scheme explained), tech stack, setup instructions, deployment guide, screenshots placeholder, security considerations, and disclaimer.",
+    "Create /projects/sandbox/privacymixer/.gitignore covering node_modules, artifacts, cache, .env, .next, etc.",
+    "Run `npm run build` in frontend/ to verify it compiles successfully."
+  ],
+  "acceptance_criteria": [
+    "Running `npm run build` in frontend/ succeeds with no errors",
+    "The frontend has a working deposit component that generates commitments",
+    "The frontend has a working withdrawal component that accepts secret notes",
+    "The README.md clearly explains the project architecture and how to run it",
+    "The UI has a professional dark theme suitable for a portfolio piece",
+    "The .gitignore properly excludes build artifacts and sensitive files"
+  ],
+  "verification": [
+    "cd /projects/sandbox/privacymixer/frontend && npm run build",
+    "test -f /projects/sandbox/privacymixer/README.md && head -50 /projects/sandbox/privacymixer/README.md"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

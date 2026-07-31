@@ -1,0 +1,7 @@
+{
+  "task_id": "task-privacy-mixer",
+  "task_description": "Build a complete crypto privacy mixer project inspired by Tornado Cash, suitable for a developer portfolio. Includes Solidity smart contracts with Merkle tree commitment scheme, a Next.js frontend for deposits/withdrawals, comprehensive tests, and professional documentation.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}
