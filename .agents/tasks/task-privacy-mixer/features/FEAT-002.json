@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Create the Next.js frontend application that provides a clean, modern UI for interacting with the privacy mixer contracts. Includes wallet connection, deposit flow (generating secrets/commitments), and withdrawal flow (providing proof). Also create the root-level README.md and .gitignore.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Initialize Next.js project in /projects/sandbox/privacymixer/frontend/ with TypeScript, Tailwind CSS, and App Router. Install dependencies: next, react, react-dom, ethers (v6), tailwindcss.",
     "Create frontend/src/lib/constants.ts with contract ABI (from compiled artifacts) and deployed contract addresses (configurable per network).",
@@ -30,5 +30,5 @@
     "test -f /projects/sandbox/privacymixer/README.md && head -50 /projects/sandbox/privacymixer/README.md"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Next.js 16.2.12 with Turbopack used. Build passes cleanly. Had to fix a TypeScript type issue with window.ethereum event handlers by using (...args: unknown[]) signature. Ethers v6 installed successfully. The globals.css uses Tailwind v4 @import syntax instead of @tailwind directives."
 }
