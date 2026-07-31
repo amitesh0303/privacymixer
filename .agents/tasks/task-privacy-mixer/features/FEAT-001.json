@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create the complete smart contract layer: a privacy mixer using a Merkle tree commitment scheme with deposit/withdraw functionality, including ZK-style verification (hash-based commitment + nullifier pattern). Also set up the Hardhat project, write comprehensive tests, and create deployment scripts.",
+  "status": "in_progress",
+  "steps": [
+    "Initialize the Hardhat project in /projects/sandbox/privacymixer/contracts/ with TypeScript support. Install dependencies: hardhat, @nomicfoundation/hardhat-toolbox, ethers, @openzeppelin/contracts.",
+    "Create contracts/contracts/MerkleTree.sol - A Merkle tree implementation that stores hashed commitments. Should support inserting leaves and computing/verifying Merkle proofs. Use a fixed-depth tree (e.g., depth 20) with zero-value leaves.",
+    "Create contracts/contracts/Hasher.sol - A hashing utility contract using keccak256 for the commitment scheme: commitment = hash(secret, nullifier). This is the simplified ZK component.",
+    "Create contracts/contracts/PrivacyMixer.sol - The main mixer contract that: (1) accepts fixed-denomination ETH deposits with a commitment hash, (2) inserts commitments into the Merkle tree, (3) allows withdrawals by providing a nullifier hash and Merkle proof, (4) tracks spent nullifiers to prevent double-spending, (5) emits events for Deposit and Withdrawal.",
+    "Create contracts/hardhat.config.ts with network configurations for localhost, Sepolia testnet, and mainnet (using env vars for private keys/RPC URLs).",
+    "Create contracts/test/PrivacyMixer.test.ts with comprehensive tests: deposit flow, withdrawal flow, double-spend prevention, invalid proof rejection, event emission, edge cases (wrong denomination, empty tree).",
+    "Create contracts/scripts/deploy.ts - A deployment script for the mixer contract.",
+    "Create contracts/.env.example with placeholder environment variables (PRIVATE_KEY, SEPOLIA_RPC_URL, ETHERSCAN_API_KEY).",
+    "Run hardhat compile and hardhat test to verify everything works."
+  ],
+  "acceptance_criteria": [
+    "Running `npx hardhat compile` in contracts/ succeeds with no errors",
+    "Running `npx hardhat test` in contracts/ passes all tests",
+    "The PrivacyMixer contract supports deposit with a commitment and withdraw with nullifier + proof",
+    "Double-spend (reusing a nullifier) is rejected",
+    "Invalid Merkle proofs are rejected",
+    "Events are emitted for deposits and withdrawals"
+  ],
+  "verification": [
+    "cd /projects/sandbox/privacymixer/contracts && npx hardhat compile",
+    "cd /projects/sandbox/privacymixer/contracts && npx hardhat test"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
