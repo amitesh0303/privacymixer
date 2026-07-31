@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Create the complete smart contract layer: a privacy mixer using a Merkle tree commitment scheme with deposit/withdraw functionality, including ZK-style verification (hash-based commitment + nullifier pattern). Also set up the Hardhat project, write comprehensive tests, and create deployment scripts.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Initialize the Hardhat project in /projects/sandbox/privacymixer/contracts/ with TypeScript support. Install dependencies: hardhat, @nomicfoundation/hardhat-toolbox, ethers, @openzeppelin/contracts.",
     "Create contracts/contracts/MerkleTree.sol - A Merkle tree implementation that stores hashed commitments. Should support inserting leaves and computing/verifying Merkle proofs. Use a fixed-depth tree (e.g., depth 20) with zero-value leaves.",
@@ -27,5 +27,5 @@
     "cd /projects/sandbox/privacymixer/contracts && npx hardhat test"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 28 tests pass. Compilation successful. Used typescript@5.0 to resolve ts-node compatibility issue with Node 22. The Merkle proof computation in tests uses a sparse tree approach (Map-based) to avoid memory issues with the full 2^20 tree. Hardhat v2.29.0, Solidity 0.8.20, OpenZeppelin v5."
 }
